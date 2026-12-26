@@ -1,0 +1,14 @@
+# Build outputs
+*.exe
+*.sha256
+app.ico
+release/
+bin/
+obj/
+
+# IDE / user files
+.vs/
+*.user
+*.suo
+*.pdb
+*.log

@@ -1,0 +1,50 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build YouTubeFixer.exe
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+      - name: Read SHA-256
+        id: hash
+        shell: pwsh
+        run: |
+          $sha = (Get-Content .\release\YouTubeFixer.exe.sha256 -Raw).Split(' ')[0].Trim()
+          echo "sha256=$sha" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "YouTubeFixer ${{ github.ref_name }}"
+          generate_release_notes: true
+          body: |
+            ### Установка
+            1. Скачайте **`YouTubeFixer.exe`** ниже.
+            2. Запустите от имени администратора и нажмите **«Починить YouTube»**.
+
+            > Если на компьютере нет доступа к GitHub, положите рядом с `YouTubeFixer.exe` архив `zapret-discord-youtube-*.zip`.
+
+            ### Контрольная сумма (SHA-256)
+            ```
+            ${{ steps.hash.outputs.sha256 }}  YouTubeFixer.exe
+            ```
+
+            > **Примечание:** файл не имеет платной цифровой подписи, поэтому Windows Defender может ложно пометить его как `Bearfoos.A!ml`. Исходный код полностью открыт, вы можете собрать `.exe` самостоятельно командой `.\build.ps1`.
+          files: |
+            release/YouTubeFixer.exe
+            release/YouTubeFixer.exe.sha256
